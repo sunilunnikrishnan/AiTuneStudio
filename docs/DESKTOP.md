@@ -5,9 +5,9 @@ Python engine, with Python, its packages, ffmpeg and FluidSynth inside the app. 
 
 ## Install (pilot)
 
-1. Download `AiTuneStudio-0.1.0.dmg` from the
+1. Download `AiTuneStudio-<version>.dmg` from the
    [latest release](https://github.com/sunilunnikrishnan/AiTuneStudio/releases/latest) (or, after building it yourself,
-   open `dist/AiTuneStudio-0.1.0.dmg`), and drag **AiTuneStudio** to **Applications**.
+   open `dist/AiTuneStudio-<version>.dmg`), and drag **AiTuneStudio** to **Applications**.
 2. Open it. The app is signed ad hoc, not notarized (that needs an Apple Developer account), so macOS says it can't check it:
    click **Done**, open **System Settings > Privacy & Security**, and click **Open Anyway** next to AiTuneStudio.
    From Terminal instead: `xattr -dr com.apple.quarantine /Applications/AiTuneStudio.app` (only for a copy you trust).

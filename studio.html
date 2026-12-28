@@ -247,7 +247,7 @@
 <!-- ================= HUM ================= -->
 <section id="humScreen">
   <h1><span class="nowrap">Ai Tune Studio,</span> <span class="nowrap">you are one hum away from a song</span></h1>
-  <p class="lead">Hum for 10–15 seconds. You can also say what you want, like "make it calm, about 30 seconds".</p>
+  <p class="lead">Hum for 10–15 seconds. You can say what you want first, like "make it calm, about 30 seconds", then hum.</p>
   <div class="humWrap">
     <div class="ring" id="ring"></div>
     <div class="pulse" id="pulse"></div>
@@ -436,7 +436,7 @@ $('humBtn').onclick = async () => {
     recorder.start(); t0 = Date.now();
     $('humBtn').classList.add('rec'); $('humLabel').textContent = 'Tap to stop'; $('pulse').hidden = true;
     tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = '● ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 200);
-  } catch (e) { $('humMsg').innerHTML = '<span class="err">Microphone not available: ' + esc(e.message) + '</span>'; }
+  } catch (e) { $('humMsg').innerHTML = micProblem(e); }
 };
 
 function step(n) { ['s1','s2','s3'].forEach((id, i) => { $(id).className = i < n ? 'done' : i === n ? 'now' : ''; });
@@ -804,6 +804,33 @@ async function checkSetup() {
   await poll(); clearInterval(setupTimer); setupTimer = setInterval(poll, 1500);
 }
 checkSetup();
+
+// ---------------- microphone problems, in plain words ----------------
+const UPLOAD_HINT = ' Or hum into your iPhone (Voice Memos), AirDrop it here, and use <b>upload a recording</b>.';
+function micProblem(e) {
+  const name = (e && e.name) || '';
+  if (name === 'NotFoundError' || name === 'OverconstrainedError')
+    return '<span class="err">No microphone is connected to this Mac.</span> Connect AirPods, a USB microphone or your iPhone, ' +
+           'choose it in <b>System Settings › Sound › Input</b>, then tap again.' + UPLOAD_HINT;
+  if (name === 'NotAllowedError' || name === 'SecurityError')
+    return '<span class="err">AiTuneStudio isn\'t allowed to use the microphone.</span> Turn it on in ' +
+           '<b>System Settings › Privacy &amp; Security › Microphone</b>, then reopen the app.' + UPLOAD_HINT;
+  if (name === 'NotReadableError' || name === 'AbortError')
+    return '<span class="err">The microphone is busy or stopped working.</span> Close other apps that use it (calls, recorders) and tap again.' + UPLOAD_HINT;
+  return '<span class="err">The microphone could not start (' + esc(e && e.message || name) + ').</span>' + UPLOAD_HINT;
+}
+// Say it before the tap: a Mac Studio or Mac mini has no built-in microphone
+async function checkMic() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try {
+    const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    if (!inputs.length && !$('humMsg').textContent)
+      $('humMsg').innerHTML = 'No microphone found. Connect AirPods, a USB microphone or your iPhone to hum, or <b>upload a recording</b>.';
+    else if (inputs.length && $('humMsg').textContent.startsWith('No microphone found')) $('humMsg').textContent = '';
+  } catch {}
+}
+checkMic();
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', checkMic);   // a mic plugged in later
 </script>
 </body>
 </html>

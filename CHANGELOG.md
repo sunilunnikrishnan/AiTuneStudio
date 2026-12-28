@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- When no microphone is found (a Mac Studio or Mac mini has none built in), the app says how to connect AirPods, a USB
+  microphone or an iPhone, or to upload a recording, instead of "Requested device not found".
+- The hum screen says to speak your request first, then hum.
+
 ## 0.1.0 (pilot)
 
 - Hum to tune: notes, key and tempo from a hum; chords chosen to fit the melody; piano, acoustic guitar and drums
