@@ -32,5 +32,11 @@ wrote it or may contribute it on these terms.
 ## Releasing
 
 Set the version in `desktop/package.json`, add its section to `CHANGELOG.md`, commit, then push a tag like `v0.1.0`.
-GitHub builds a draft release with the DMG, its checksum and the FFmpeg and FluidSynth sources. Open the DMG on a Mac
-before pressing Publish.
+GitHub builds a draft release with the DMG, its checksum and the FFmpeg and FluidSynth sources. It also runs
+`bench/hum_accuracy.py` on the engine inside the DMG and puts the results in the release notes, next to the previous
+release's numbers (saved with each release as `hum-accuracy.json`). If a number gets more than 3 points worse, the
+notes say so: find out why before pressing Publish. Open the DMG on a Mac before pressing Publish.
+
+To check a change before releasing it:
+
+    PATH="$PWD/desktop/vendor/tools/bin:$PATH" .venv/bin/python bench/hum_accuracy.py

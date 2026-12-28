@@ -25,6 +25,16 @@ jobs:
           mkdir out
           cp dist/AiTuneStudio-*.dmg dist/AiTuneStudio-*.dmg.sha256 out/
           tar -cf out/third-party-sources.tar -C desktop/vendor/src .   # FFmpeg and FluidSynth sources (LGPL)
+      - name: How closely songs follow the hum, next to the previous release
+        run: |
+          prev=$(gh release view --json tagName -q .tagName 2>/dev/null || true)   # the latest published release
+          [ -n "$prev" ] && gh release download "$prev" -p hum-accuracy.json -O prev.json 2>/dev/null || true
+          e=desktop/release/mac-arm64/AiTuneStudio.app/Contents/Resources/engine
+          PATH="$PWD/$e/bin:/usr/bin:/bin" "$e/python/bin/python3" bench/hum_accuracy.py --engine "$e/app" \
+            --where "on the engine inside this DMG" --compare prev.json --compare-name "$prev" \
+            --json out/hum-accuracy.json --markdown bench.md
+          cat bench.md >> "$GITHUB_STEP_SUMMARY"
+        env: { GH_TOKEN: "${{ github.token }}", PYTHONDONTWRITEBYTECODE: "1" }
       - name: Release notes
         run: |
           v=${GITHUB_REF_NAME#v}
@@ -37,6 +47,8 @@ jobs:
             echo "\`shasum -a 256 AiTuneStudio-$v.dmg\` against the \`.sha256\` file."
             echo
             awk -v v="$v" '$0 ~ "^## "v {f=1; next} /^## / {f=0} f' CHANGELOG.md
+            echo
+            cat bench.md
             echo
             echo "\`third-party-sources.tar\` holds the FFmpeg and FluidSynth sources (LGPL) for the builds inside the app."
           } > notes.md
