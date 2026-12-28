@@ -17,7 +17,10 @@ instrument by written music rules. Then shape it by dragging instruments in and 
 
 You need a Mac with Apple silicon and macOS 15 or later.
 
-1. Download the `.dmg` from the latest release, open it, and drag **AiTuneStudio** to **Applications**.
+1. Download **`AiTuneStudio-<version>.dmg`** from the
+   [latest release](https://github.com/sunilunnikrishnan/AiTuneStudio/releases/latest) (under **Assets**), open it,
+   and drag **AiTuneStudio** to **Applications**. All versions are on the
+   [Releases page](https://github.com/sunilunnikrishnan/AiTuneStudio/releases).
 2. Open it. macOS says it can't check the app, because AiTuneStudio isn't signed with a paid Apple developer account
    yet: click **Done**, open **System Settings > Privacy & Security**, and click **Open Anyway** next to AiTuneStudio.
 3. Allow the microphone. The first window downloads the AI models once.

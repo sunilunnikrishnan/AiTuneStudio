@@ -25,6 +25,22 @@ jobs:
           mkdir out
           cp dist/AiTuneStudio-*.dmg dist/AiTuneStudio-*.dmg.sha256 out/
           tar -cf out/third-party-sources.tar -C desktop/vendor/src .   # FFmpeg and FluidSynth sources (LGPL)
+      - name: Release notes
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          {
+            echo "## Download"
+            echo
+            echo "**AiTuneStudio-$v.dmg** below, for Apple-silicon Macs with macOS 15 or later. Open it and drag AiTuneStudio to Applications."
+            echo "The app isn't notarized yet: the first time, open **System Settings > Privacy & Security** and click **Open Anyway**."
+            echo "The [README](https://github.com/sunilunnikrishnan/AiTuneStudio#install) has the details. Check the download with"
+            echo "\`shasum -a 256 AiTuneStudio-$v.dmg\` against the \`.sha256\` file."
+            echo
+            awk -v v="$v" '$0 ~ "^## "v {f=1; next} /^## / {f=0} f' CHANGELOG.md
+            echo
+            echo "\`third-party-sources.tar\` holds the FFmpeg and FluidSynth sources (LGPL) for the builds inside the app."
+          } > notes.md
+          cat notes.md
       - name: A draft release
-        run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "AiTuneStudio ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md"
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "AiTuneStudio ${GITHUB_REF_NAME#v}" --notes-file notes.md
         env: { GH_TOKEN: "${{ github.token }}" }
