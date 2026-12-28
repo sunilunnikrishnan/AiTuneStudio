@@ -1,0 +1,46 @@
+instrument: acoustic grand piano
+general_midi_program: 0
+range: {low: A0, high: C8}    # 88 keys, midi 21-108
+
+right_hand:
+  role: plays the melody (the hum)
+  range: {low: C4, high: C6}  # the hum is moved by whole octaves to sit here
+  rules:
+    - id: rh_range
+      text: Melody notes stay between C4 and C6.
+      enforced: true
+    - id: rh_one_line
+      text: One melody note at a time; no chords in the right hand while it carries the tune.
+      enforced: true
+  velocity: {base: 84, strong_beat_accent: 8}
+
+left_hand:
+  role: bass foundation under the guitar
+  range: {low: C2, high: C4}
+  register_rules:             # what may be played, by how low it is
+    - below: C3
+      allowed: single root, root + octave, or root + fifth
+      text: Closely spaced notes this low sound muddy.
+    - from: C3
+      to: C4
+      allowed: root + fifth, or a triad only if its lowest note is at or above C3
+  rules:
+    - id: lh_range
+      text: Left-hand notes stay between C2 and C4.
+      enforced: true
+    - id: lh_no_low_thirds
+      text: Below C3, no two notes closer than a perfect fifth (7 semitones).
+      enforced: true
+    - id: lh_root_on_one
+      text: The lowest note on beat 1 of every bar is the chord root.
+      enforced: true
+    - id: lh_below_melody
+      text: The left hand never goes above the right hand's melody note.
+      enforced: true
+  patterns:                   # the arranger picks one per song
+    root_octave_half_notes: "root+octave on beat 1, root+fifth on beat 3"
+    root_whole_note: "root+octave held for the whole bar (calm sections)"
+  velocity: {base: 66}
+
+pedal:
+  text: Sustain is lifted at each chord change so harmonies don't blur.

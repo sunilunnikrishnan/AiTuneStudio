@@ -1,0 +1,52 @@
+# Singer presets. The music model (ACE-Step base, "lego" task) adds a vocal track over the
+# producer's finished song; the description below is what it is asked to sing like.
+# Measured on one 30 s song (lyric words Whisper understood out of 31, the singer's typical pitch):
+voices:
+  male_warm:
+    label: Male, warm
+    caption: warm male pop vocal, clear, friendly
+    measured: {words_understood: 27/31, typical_pitch: G4}
+  male_deep:
+    label: Male, deep and low
+    caption: deep low male baritone vocal, rich, calm
+    measured: {words_understood: 11/31, typical_pitch: D3}
+  female_bright:
+    label: Female, bright
+    caption: bright female pop vocal, clear, sweet
+    measured: {words_understood: 21/31, typical_pitch: G4}
+  female_breathy:
+    label: Female, soft and breathy
+    caption: soft breathy female vocal, intimate, airy
+    measured: {words_understood: 26/31, typical_pitch: G4}
+  female_bold:
+    label: Female, bold and powerful
+    caption: bold powerful female vocal, strong belt, confident
+    measured: {words_understood: 8/31, typical_pitch: A4}
+default: male_warm
+
+languages:        # the model's vocal_language codes
+  English: en
+  Spanish: es
+  Hindi: hi
+  French: fr
+  German: de
+  Portuguese: pt
+  Japanese: ja
+  Korean: ko
+  Chinese: zh
+
+generation:
+  task: lego
+  instruction: "Generate the vocals track based on the audio context:"
+  inference_steps: 30
+  guidance_scale: 7
+mix:
+  vocal_gain: 1.0
+  melody_gain_with_vocals: 0.55   # the piano's hum melody steps back so it doesn't fight the singer
+  lyric_line_seconds: 2.7         # about one sung line per this many seconds of the hook
+
+notes: >
+  The singer writes its own vocal melody over the song's chords (it does not follow the hum;
+  measured 28-42% melody match, the no-melody level). Mixed over the producer's song, the chords
+  stayed 11/11 correct for every preset. Accents are not controlled yet: the "extra" field is
+  added to the description as is, untested.

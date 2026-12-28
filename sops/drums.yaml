@@ -1,0 +1,46 @@
+instrument: acoustic drum kit
+channel: 10                     # General MIDI percussion channel
+kit:                            # General MIDI percussion note numbers
+  kick: 36
+  snare: 38
+  side_stick: 37
+  clap: 39
+  hihat_closed: 42
+  hihat_pedal: 44
+  hihat_open: 46
+  crash: 49
+  ride: 51
+  tom_low: 45
+  tom_mid: 47
+
+groove:                         # positions are eighth notes 1-8 within a 4/4 bar
+  kick: [1, 5, 6]               # beats 1 and 3, plus the "and" of 3 for a pop push
+  snare: [3, 7]                 # backbeat on beats 2 and 4
+  hihat_closed: [1, 2, 3, 4, 5, 6, 7, 8]
+  velocity:
+    kick: 92
+    snare: 88
+    hihat_on_beat: 70
+    hihat_off_beat: 52
+
+sections:
+  intro: hi-hats only on eighths, soft (velocity 45); a side stick on beat 4 of the last intro bar
+  hook: full groove
+  ending: kick + crash on beat 1, then silence
+
+fills:
+  every_bars: 4                 # the last bar of every 4 gets a fill
+  fill: snare eighths on beat 4 (positions 7 and 8), crash on beat 1 of the next bar
+
+rules:
+  - id: dr_backbeat
+    text: In the hook, the snare plays beats 2 and 4 of every bar.
+    enforced: true
+  - id: dr_kick_on_one
+    text: In the hook, the kick plays beat 1 of every bar.
+    enforced: true
+  - id: dr_steady_hats
+    text: In the hook, closed hi-hats play every eighth except where a fill or crash replaces them.
+    enforced: true
+
+mix_notes: kick 60-100 Hz thump and 2-5 kHz click; snare body around 200 Hz; hats above 6 kHz

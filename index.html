@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AiTuneStudio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1f2933; --muted:#52606d; --line:#d9dee3; --bg:#f5f7fa; --accent:#2186eb; --rec:#e12d39; --ok:#31b237; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg);
+         margin:0; padding:32px 16px; line-height:1.45; }
+  main { max-width:760px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2 { font-size:14px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  button { font:inherit; border:0; border-radius:8px; padding:10px 16px; cursor:pointer; background:var(--accent); color:#fff; }
+  button.rec { background:var(--rec); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  textarea, input[type=text], input[type=number], select { width:100%; font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 3px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  .hint { font-size:13px; color:var(--muted); margin-top:6px; }
+  audio { width:100%; margin-top:8px; }
+  .err { color:var(--rec); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--rec); margin:0 6px 0 0; }
+  .dot.ok { background:var(--ok); }
+  .status span { margin-right:18px; font-size:14px; }
+  .chips span { display:inline-block; background:#eef1f4; border-radius:99px; padding:2px 10px; margin:2px 4px 2px 0; font-size:13px; }
+  .quote { border-left:3px solid var(--accent); padding:4px 10px; background:#f0f7ff; border-radius:0 8px 8px 0; }
+  .warn { background:#fff3c4; border:1px solid #f0b429; border-radius:8px; padding:8px 12px; margin-top:10px; }
+  .result { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
+  pre { white-space:pre-wrap; background:#f5f7fa; padding:10px; border-radius:8px; font-size:13px; }
+  #timer { font-variant-numeric:tabular-nums; color:var(--muted); }
+  details summary { cursor:pointer; color:var(--muted); font-size:14px; margin-top:12px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AiTuneStudio</h1>
+  <p class="sub">Hum a tune, and say what you want while you record. Everything runs on this Mac.</p>
+
+  <div class="card status">
+    <span><i id="dMusic" class="dot"></i>Music model</span>
+    <span><i id="dBrain" class="dot"></i>Planner (Qwen)</span>
+  </div>
+
+  <div class="card">
+    <h2>1. Record</h2>
+    <div class="row">
+      <button id="recBtn">&#9679; Record</button><span id="timer">0:00</span>
+      <span style="color:var(--muted)">or</span><input id="file" type="file" accept="audio/*" style="width:auto">
+    </div>
+    <audio id="inAudio" controls hidden></audio>
+    <div class="hint">Hum for 10&ndash;15 seconds. You can also speak before or after humming, for example:
+      <i>"Make it a jazzy song, about 40 seconds, with sung lyrics about the ocean."</i>
+      Speech is removed before the music model hears the hum. If you say nothing, you get an instrumental.</div>
+    <label style="margin-top:12px"><input id="humOnly" type="checkbox" style="width:auto"> I'm only humming, with no speech (skips speech detection)</label>
+    <label>Song length to use if you don't say one: <b id="dlv">60</b> seconds</label>
+    <input id="defLen" type="range" min="35" max="120" step="5" value="60">
+    <div style="margin-top:12px"><button id="analyzeBtn" disabled>Analyze</button> <span id="aStatus" class="hint"></span></div>
+  </div>
+
+  <div id="understood" class="card" hidden>
+    <h2>2. What I understood</h2>
+    <div><b>You said:</b></div>
+    <div class="quote" id="transcript"></div>
+    <div class="hint" id="removed"></div>
+    <div style="margin-top:10px"><b>Your hum</b> <span class="hint" id="humSecs"></span></div>
+    <audio id="humAudio" controls></audio>
+    <div class="chips" id="chips"></div>
+    <div class="warn" id="cannot" hidden></div>
+
+    <h2 style="margin-top:18px">3. The plan (change anything)</h2>
+    <div class="grid">
+      <div><label>The hum works best as</label>
+        <select id="role"><option>hook</option><option>intro</option><option>verse</option><option>pre-chorus</option><option>chorus</option><option>bridge</option><option>outro</option></select></div>
+      <div><label>Song length (seconds)</label><input id="plen" type="number" min="32" max="120" step="5"></div>
+    </div>
+    <div class="hint" id="reason"></div>
+    <label>Style</label><input id="style" type="text">
+    <div class="grid">
+      <div><label>Tempo (bpm)</label><input id="bpm" type="number" min="50" max="180"></div>
+      <div><label>Key</label><input id="key" type="text" placeholder="e.g. A minor"></div>
+    </div>
+    <label><input id="vocals" type="checkbox" style="width:auto"> Sung lyrics</label>
+    <div id="themeWrap" hidden><label>Lyrics about</label><input id="theme" type="text">
+      <div class="grid">
+        <div><label>Singer</label><select id="voice"></select></div>
+        <div><label>Language</label><select id="lang"></select></div>
+      </div>
+      <label>Extra voice description (optional, untested)</label><input id="voiceExtra" type="text" placeholder="e.g. light vibrato, British accent">
+      <div class="hint">The singer writes its own vocal melody over your song's chords; your hum stays in the piano, a little quieter. Singing needs the ACE-Step base model loaded on port 8001.</div></div>
+    <details><summary>Melody strength (advanced)</summary>
+      <label>What the music model hears</label>
+      <select id="source"><option value="sketch">A song sketch built from your melody (recommended)</option><option value="guide">Your melody repeated, as a clean synth copy</option><option value="raw">Your raw hum, repeated</option></select>
+      <div class="hint">The sketch plays your hum in the part it fits best and builds related new melodies for the other parts (lower verses, rising choruses, an upside-down bridge, a slow intro and outro).</div>
+      <label>Method A, one pass: <b id="saV">1.00</b></label><input id="sA" type="range" min="0" max="1" step="0.05" value="1" style="width:100%">
+      <label>Method B, sections that carry the tune: <b id="sbV">1.00</b></label><input id="sB" type="range" min="0" max="1" step="0.05" value="1" style="width:100%">
+      <div class="hint">Higher follows the sketch more closely. Lower lets the model invent more.</div>
+    </details>
+    <div style="margin-top:14px" class="row">
+      <label style="margin:0"><input id="mS" type="checkbox" checked style="width:auto"> Producer: piano, guitar and drums by the SOPs (recommended)</label>
+      <label style="margin:0"><input id="mA" type="checkbox" style="width:auto"> AI model: one pass</label>
+      <label style="margin:0"><input id="mB" type="checkbox" style="width:auto"> AI model: section by section</label>
+    </div>
+    <div style="margin-top:12px"><button id="makeBtn">Create song</button> <span id="mStatus" class="hint"></span></div>
+  </div>
+
+  <div id="outCard" class="card" hidden>
+    <h2>Results</h2>
+    <div id="lyricsBox" hidden><b>Lyrics</b><pre id="lyrics"></pre></div>
+    <div id="layoutBox" class="hint"></div>
+    <div id="results"></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let blob = null, recorder = null, chunks = [], t0 = 0, tick = null, session = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function health() {
+  try { const d = await (await fetch('/api/health')).json();
+    $('dMusic').className = 'dot' + (d.music ? ' ok' : ''); $('dBrain').className = 'dot' + (d.brain ? ' ok' : ''); } catch {}
+}
+health(); setInterval(health, 8000);
+fetch('/api/voices').then(r => r.json()).then(v => {
+  $('voice').innerHTML = Object.entries(v.voices).map(([k, x]) => '<option value="' + k + '"' + (k === v.default ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('');
+  $('lang').innerHTML = Object.keys(v.languages).map(l => '<option>' + esc(l) + '</option>').join('');
+});
+
+function setBlob(b) { blob = b; $('inAudio').src = URL.createObjectURL(b); $('inAudio').hidden = false; $('analyzeBtn').disabled = false; }
+
+$('recBtn').onclick = async () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    chunks = []; recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); clearInterval(tick);
+      $('recBtn').textContent = '\u25CF Record'; $('recBtn').classList.remove('rec'); setBlob(new Blob(chunks, { type: recorder.mimeType })); };
+    recorder.start(); t0 = Date.now(); $('recBtn').textContent = '\u25A0 Stop'; $('recBtn').classList.add('rec');
+    tick = setInterval(() => { const s = Math.floor((Date.now()-t0)/1000); $('timer').textContent = Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }, 200);
+  } catch (e) { $('aStatus').innerHTML = '<span class="err">Microphone not available: ' + esc(e.message) + '</span>'; }
+};
+$('file').onchange = e => { if (e.target.files[0]) setBlob(e.target.files[0]); };
+$('defLen').oninput = e => $('dlv').textContent = e.target.value;
+$('sA').oninput = e => $('saV').textContent = Number(e.target.value).toFixed(2);
+$('sB').oninput = e => $('sbV').textContent = Number(e.target.value).toFixed(2);
+$('vocals').onchange = () => $('themeWrap').hidden = !$('vocals').checked;
+
+$('analyzeBtn').onclick = async () => {
+  $('analyzeBtn').disabled = true; $('aStatus').textContent = 'Listening to your recording (speech recognition, then measuring the hum, then planning)…';
+  const fd = new FormData(); fd.append('audio', blob, 'rec'); fd.append('default_length', $('defLen').value); fd.append('detect_speech', $('humOnly').checked ? 'false' : 'true');
+  try {
+    const r = await fetch('/api/analyze', { method:'POST', body: fd }); const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'failed');
+    session = d.session; const p = d.plan, f = d.features;
+    $('transcript').textContent = d.transcript || '(you did not say anything, so I chose for you)';
+    $('removed').textContent = d.removed_spans.length ? 'Removed from the hum: ' + d.removed_spans.map(s => s[0] + '–' + s[1] + ' s').join(', ') : '';
+    $('humSecs').textContent = d.hum_seconds + ' s of humming kept'; $('humAudio').src = d.hum_url;
+    const chips = []; const add = (k, v) => v !== undefined && chips.push('<span>' + k + ': ' + esc(v) + '</span>');
+    add('lowest', f.pitch_low); add('typical', f.pitch_median); add('highest', f.pitch_high); add('range', f.range_semitones !== undefined ? f.range_semitones + ' semitones' : undefined);
+    add('shape', f.contour); add('phrases', f.phrases); add('avg phrase', f.avg_phrase_s !== undefined ? f.avg_phrase_s + ' s' : undefined);
+    add('busyness', f.pitch_changes_per_s !== undefined ? f.pitch_changes_per_s + ' changes/s' : undefined); add('key guess', f.key_guess);
+    $('chips').innerHTML = chips.join('');
+    $('role').value = p.hum_role; $('reason').textContent = p.hum_role_reason; $('plen').value = p.length_seconds;
+    $('style').value = p.style_prompt; $('bpm').value = p.bpm; $('key').value = p.key || '';
+    $('vocals').checked = p.vocals; $('themeWrap').hidden = !p.vocals; $('theme').value = p.lyrics_theme || '';
+    window._plan = p;
+    if (d.warnings && d.warnings.length) { $('cannot').hidden = false; $('cannot').textContent = d.warnings.join(' '); }
+    else $('cannot').hidden = true;
+    if (p.requests_we_cannot_do) { $('cannot').hidden = false; $('cannot').textContent += (d.warnings && d.warnings.length ? ' ' : '') + 'This app cannot do: ' + p.requests_we_cannot_do; }
+    if (false) $('cannot').textContent = p.requests_we_cannot_do ? 'This app cannot do: ' + p.requests_we_cannot_do : '';
+    $('understood').hidden = false; $('understood').scrollIntoView({ behavior:'smooth' });
+    $('aStatus').textContent = '';
+  } catch (e) { $('aStatus').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  $('analyzeBtn').disabled = false;
+};
+
+$('makeBtn').onclick = async () => {
+  const methods = [$('mS').checked && 'S', $('mA').checked && 'A', $('mB').checked && 'B'].filter(Boolean);
+  if (!methods.length) { $('mStatus').textContent = 'Choose at least one method.'; return; }
+  const plan = Object.assign({}, window._plan, {
+    hum_role: $('role').value, length_seconds: Number($('plen').value), style_prompt: $('style').value,
+    bpm: Number($('bpm').value) || null, key: $('key').value.trim() || null, vocals: $('vocals').checked,
+    lyrics_theme: $('theme').value, voice: $('voice').value, language: $('lang').value, voice_extra: $('voiceExtra').value, strength_a: Number($('sA').value), strength_b: Number($('sB').value), source: $('source').value });
+  $('makeBtn').disabled = true; $('mStatus').textContent = 'Starting…'; $('outCard').hidden = false; $('results').innerHTML = '';
+  $('lyricsBox').hidden = true;
+  try {
+    const r = await fetch('/api/compose', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ session, plan, methods }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.detail || 'failed');
+    const start = Date.now();
+    const shown = {};
+    const timer = setInterval(async () => {
+      let j;
+      try {
+        const resp = await fetch('/api/jobs/' + d.job); j = await resp.json();
+        if (!resp.ok) throw new Error(j.detail || 'job lost');
+      } catch (e) {
+        clearInterval(timer); $('makeBtn').disabled = false;
+        $('mStatus').innerHTML = '<span class="err">Lost track of the job: ' + esc(e.message) + '. Click Create song again.</span>'; return;
+      }
+      $('mStatus').textContent = j.progress + ' (' + Math.round((Date.now()-start)/1000) + ' s)';
+      if (j.lyrics) { $('lyrics').textContent = j.lyrics; $('lyricsBox').hidden = false; }
+      if (j.layout) $('layoutBox').textContent = 'Structure: ' + j.layout.map(s => s.section + ' ' + s.seconds + 's').join(' · ');
+      const names = { S:'Producer (SOP rules)', A:'AI model: one pass', B:'AI model: section by section' };
+      Object.keys(j.results).forEach(k => {  // add each player once, so playback is never reset by a refresh
+        if (shown[k] || (j.status === 'running' && k !== 'S' && !j.results[k].melody)) return; shown[k] = true;
+        if (k === 'S') {
+          const p = j.results.S.producer, passed = p.checks.filter(c => c.ok).length, failed = p.checks.filter(c => !c.ok);
+          const div = document.createElement('div'); div.className = 'result';
+          const vx = j.results.S.voice ? ' · sung by: ' + esc(j.results.S.voice) : '';
+          const verr = j.results.S.vocals_error ? '<div class="err">Vocals failed: ' + esc(j.results.S.vocals_error) + '</div>' : '';
+          div.innerHTML = '<b>' + names.S + '</b> <span class="hint">' + j.results.S.seconds + ' s to make' + vx + '</span>' + verr +
+            '<audio controls src="' + j.results.S.url + '"></audio>' +
+            '<a href="' + j.results.S.url + '" download>Download audio</a>' + (j.results.S.instrumental ? ' · <a href="' + j.results.S.instrumental + '" download>Instrumental only</a>' : '') +
+            ' · <a href="' + j.results.S.midi + '" download>Download MIDI (open in GarageBand)</a>' +
+            '<div class="chips" style="margin-top:8px"><span>key: ' + esc(p.key) + '</span><span>tempo: ' + Math.round(p.bpm) + ' bpm</span><span>' + p.seconds + ' s</span>' +
+            '<span>chords: ' + esc(p.chords_per_bar.join(' ')) + '</span></div>' +
+            '<div class="hint">SOP checks: <b>' + passed + '/' + p.checks.length + ' passed</b>' + (failed.length ? ' — failed: ' + failed.map(c => esc(c.rule + ' (' + c.detail + ')')).join(', ') : '') +
+            '. Melody notes moved into the key: ' + p.notes_moved_into_key + '; moved onto the chord on strong beats: ' + p.notes_moved_onto_chord +
+            (p.hum_notes_trimmed ? '; hum notes trimmed to fit the length: ' + p.hum_notes_trimmed : '') + '.</div>';
+          $('results').appendChild(div); return;
+        }
+        const m = j.results[k].melody || {}; const sc = m.score;
+        const verdict = sc == null ? '' : sc >= 70 ? 'follows your hum closely' : sc >= 50 ? 'partly follows your hum' : 'barely follows your hum';
+        const sr = j.results[k].sections || {};
+        const label = { home:'your hum', home_low:'your hum, lower', home_lift:'your hum, lifted', lower:'new: lower answer', lift:'new: rising version',
+                        climb:'new: climbing build', mirror:'new: upside-down, slower', open:'new: slow opening', close:'new: slow ending' };
+        const table = !sr.sections ? '' : '<table style="width:100%;font-size:13px;margin-top:8px;border-collapse:collapse">' +
+          '<tr style="color:var(--muted);text-align:left"><th>Section</th><th>Melody</th><th>Follows plan</th><th>Like your hum</th></tr>' +
+          sr.sections.map(s => '<tr><td>' + s.section + '</td><td>' + (label[s.treatment] || s.treatment) + '</td><td>' +
+            (s.follows_plan == null ? '–' : s.follows_plan + '%') + '</td><td>' + (s.same_as_hum == null ? '–' : s.same_as_hum + '%') + '</td></tr>').join('') + '</table>' +
+          '<div class="hint">Sections marked "your hum" should be high in the last column. The "new" sections should be lower there: they are new melodies built from your hum.</div>';
+        const melodyLine = sr.sections ? table : sc == null ? '' : '<div class="hint">Melody match: <b>' + sc + '%</b> (' + verdict + '). A mix that contains your melody scored about 90% in testing; one without it about 40%.</div>';
+        const div = document.createElement('div'); div.className = 'result';
+        div.innerHTML = '<b>' + names[k] + '</b> <span class="hint">' + j.results[k].seconds + ' s to generate</span><audio controls src="' + j.results[k].url + '"></audio><a href="' + j.results[k].url + '" download>Download</a>' + melodyLine;
+        $('results').appendChild(div);
+      });
+      if (j.status !== 'running') { clearInterval(timer); $('makeBtn').disabled = false; if (j.status === 'error') $('mStatus').innerHTML = '<span class="err">' + esc(j.progress) + '</span>'; }
+    }, 1500);
+  } catch (e) { $('mStatus').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; $('makeBtn').disabled = false; }
+};
+</script>
+</body>
+</html>

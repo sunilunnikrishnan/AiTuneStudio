@@ -1,0 +1,30 @@
+# Push a tag such as v0.1.0 to build that version. It waits as a draft on the Releases page: open the .dmg on a Mac,
+# then press Publish.
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { enable-cache: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26 }
+      - run: brew install cmake pkg-config
+      - name: The tag and the app agree
+        run: test "v$(node -p "require('./desktop/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci && npm run dist
+        working-directory: desktop
+      - name: Put the files together
+        run: |
+          mkdir out
+          cp dist/AiTuneStudio-*.dmg dist/AiTuneStudio-*.dmg.sha256 out/
+          tar -cf out/third-party-sources.tar -C desktop/vendor/src .   # FFmpeg and FluidSynth sources (LGPL)
+      - name: A draft release
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "AiTuneStudio ${GITHUB_REF_NAME#v}" --notes "See CHANGELOG.md"
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -1,0 +1,38 @@
+instrument: steel-string acoustic guitar
+general_midi_program: 25
+tuning:
+  standard: [E2, A2, D3, G3, B3, E4]     # strings 6 to 1, at A4 = 440 Hz
+  open_string_hz: [82.41, 110.0, 146.83, 196.0, 246.94, 329.63]
+range: {low: E2, high: C6}               # 20 frets on the high E string
+
+# Chords are played as real guitar shapes, so every voicing is playable.
+# Frets per string 6..1 (-1 = string not played), relative to the barre fret.
+shapes:
+  E_shape_maj: [0, 2, 2, 1, 0, 0]        # root on string 6
+  E_shape_min: [0, 2, 2, 0, 0, 0]
+  A_shape_maj: [-1, 0, 2, 2, 2, 0]       # root on string 5
+  A_shape_min: [-1, 0, 2, 2, 1, 0]       # like Am: x02210
+choose_shape: the shape whose barre fret is lowest (open chords when the barre fret is 0)
+
+rules:
+  - id: gtr_one_note_per_string
+    text: At most one note per string, at most 6 notes per chord.
+    enforced: true
+  - id: gtr_fret_limit
+    text: Barre fret 0-9 so chords stay in the warm lower neck.
+    enforced: true
+  - id: gtr_stretch
+    text: A chord spans at most 4 frets.
+    enforced: true
+  - id: gtr_chord_tones_only
+    text: Every strummed note is a tone of the current chord.
+    enforced: true
+
+strum:
+  pattern_eighths: "D . D U . U D U"     # classic pop strum over one bar of eighths (D = down, U = up)
+  down: {order: low_to_high, spread_ms: 18, velocity: 72}
+  up:   {order: high_to_low, strings: top_4, spread_ms: 12, velocity: 56}
+  intro: whole-bar down strums, let ring
+  ending: one down strum on beat 1, let ring
+
+mix_notes: high-pass around 80 Hz in a full mix; boom 150-250 Hz; attack 2-5 kHz

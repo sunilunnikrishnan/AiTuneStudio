@@ -1,0 +1,61 @@
+# Singing rules. The vocal line is written by code from these rules (melody = the hum), then sung
+# by SoulX-Singer, which sings exactly the notes and timing it is given.
+
+engine: soulx-singer
+melody_source: the hum (the same notes the piano right hand plays)
+timing: every sung note starts and ends on the song's eighth-note grid (it cannot drift off the beat)
+
+voices:            # range = the notes this voice may sing; the melody moves by whole octaves to fit
+  male_warm:     {label: "Male, warm",               range: {low: C3, high: A4}}
+  male_deep:     {label: "Male, deep and low",       range: {low: G2, high: E4}}
+  female_bright: {label: "Female, bright",           range: {low: A3, high: E5}}
+  female_soft:   {label: "Female, soft and breathy", range: {low: G3, high: D5}}
+  female_bold:   {label: "Female, bold and powerful", range: {low: A3, high: F5}}
+default: male_warm
+
+lyrics:
+  words_per_note: 1                # one word per note; a word may hold over extra notes (a melisma)
+  prefer: short everyday words, one or two syllables
+  language: English
+
+rules:
+  - id: voc_range
+    text: Every sung note is inside the chosen voice's range.
+    enforced: true
+  - id: voc_in_key
+    text: Every sung note belongs to the song's key.
+    enforced: true
+  - id: voc_on_grid
+    text: Every sung note starts and ends on an eighth-note boundary of the song's tempo.
+    enforced: true
+  - id: voc_breath
+    text: The singer gets a rest of at least one eighth note at least every 2 bars.
+    enforced: true
+  - id: voc_with_melody
+    text: The sung pitches are the hum's pitches (moved only by whole octaves).
+    enforced: true
+  - id: voc_words_fit
+    text: Every note has a word or holds the previous word; no word is left without a note.
+    enforced: true
+  - id: voc_phrase_end_long
+    text: A phrase ends on a note of at least a quarter note (2 eighths) where the hum allows.
+    enforced: false
+
+mix:
+  melody_gain_with_vocals: 0.4     # the piano's copy of the tune steps back under the singer
+  vocal_over_music_db: 4           # the vocal is set this many dB (LUFS) louder than the music, measured per song
+  vocal:
+    high_pass_hz: 90               # remove rumble below the voice
+    presence_boost: {hz: 3000, db: 2.5}   # clarity of words
+    compression: {threshold_db: -20, ratio: 3}   # keeps quiet words audible
+  music:
+    presence_dip: {hz: 2500, db: -3}      # make room for the voice where words are understood
+    duck_under_vocal_db: 3                # music dips slightly while the singer sings
+  rules:
+    - id: mix_vocal_on_top
+      text: In the final mix the vocal is at least 3 dB louder than the music (integrated loudness).
+      enforced: true
+
+quality_checks:                     # measured after singing; reported, not enforced
+  pitch_within_half_semitone: 0.8   # share of sung notes that land within half a semitone of the written note
+  words_understood: 0.7             # share of lyric words Whisper recognizes in the vocal

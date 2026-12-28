@@ -1,0 +1,46 @@
+# Feel-good acoustic pop: the first genre.
+
+name: acoustic pop
+mood: warm, bright, uplifting
+tempo_bpm: {min: 88, max: 118, default: 100}
+mode_preference: major        # hums in minor keep minor, using the minor progressions
+
+# Chord progressions as scale degrees, one chord per bar. The arranger tries all rotations
+# and picks the one whose chords contain the most strong-beat melody notes.
+progressions:
+  major:
+    - [1, 5, 6, 4]            # I-V-vi-IV
+    - [1, 4, 5, 4]
+    - [6, 4, 1, 5]            # vi-IV-I-V
+    - [1, 6, 4, 5]            # I-vi-IV-V
+    - [4, 1, 5, 6]
+  minor:
+    - [1, 6, 3, 7]            # i-VI-III-VII
+    - [1, 4, 6, 5]
+    - [6, 7, 1, 1]
+    - [1, 7, 6, 7]
+
+# Story clips are short: an intro, the hook (the hum), and an ending.
+structure:
+  intro_bars: 2               # guitar and soft hi-hats only, establishes tempo and key
+  ending_bars: 1              # tonic chord held, crash on beat 1, let it ring
+  hook_repeats: as_many_as_fit
+
+roles:
+  melody: piano right hand plays the hum
+  harmony: acoustic guitar strums the chords
+  bass: piano left hand plays roots (guitar already fills the middle)
+  rhythm: drums, light kit
+
+mix:                          # relative level 0-127 (MIDI channel volume) and reverb send
+  piano:  {volume: 112, reverb: 40, pan: 0}
+  guitar: {volume: 88,  reverb: 35, pan: -25}
+  drums:  {volume: 92,  reverb: 20, pan: 0}
+  loudness_lufs: -14          # social media target
+  true_peak_db: -1
+  fade_in_s: 0.3
+  fade_out_s: 1.5
+
+humanize:
+  timing_ms: 8                # random shift, +/-, so it doesn't sound robotic
+  velocity: 6                 # random velocity change, +/-

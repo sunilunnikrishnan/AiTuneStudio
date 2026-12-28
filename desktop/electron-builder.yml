@@ -1,0 +1,24 @@
+# `npm run dist` (scripts/dist.mjs) packs the app with this.
+appId: dev.aitunestudio.app   # don't change it: macOS ties the microphone permission to it
+productName: AiTuneStudio
+copyright: Copyright © 2026 Sunil Unnikrishnan
+directories: { output: release, buildResources: build }
+files: [main.js, package.json]
+extraResources:
+  - { from: vendor/engine, to: engine }
+  - { from: ../LICENSE, to: licenses/LICENSE }
+  - { from: ../THIRD_PARTY.md, to: licenses/THIRD_PARTY.md }
+npmRebuild: false
+publish: null
+mac:
+  target: [{ target: dmg, arch: arm64 }]
+  identity: "-"               # signed ad hoc: not notarized yet (needs an Apple Developer account); see docs/DESKTOP.md
+  hardenedRuntime: false
+  minimumSystemVersion: "15.0" # MLX, used for speech recognition, needs macOS 15
+  icon: build/icon.icns
+  category: public.app-category.music
+  extendInfo:
+    NSMicrophoneUsageDescription: AiTuneStudio listens to the tune you hum to turn it into music. Your recording stays on this Mac.
+dmg:
+  writeUpdateInfo: false
+  title: AiTuneStudio

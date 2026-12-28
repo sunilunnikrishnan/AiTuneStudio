@@ -1,0 +1,39 @@
+# People's recordings, songs and anything made from them never enter git
+outputs/
+songs/
+*.wav
+*.m4a
+*.mp3
+*.webm
+*.aiff
+*.flac
+*.ogg
+*.bin
+*.mid
+*.s16
+tests/*/
+!tests/fixtures/
+server.log
+*.log
+
+# Downloaded at build time or first launch, not ours to store here
+soundfonts/*.sf2
+soundfonts/LICENSE-GeneralUser-GS.txt
+models/
+
+# Parked vocal work: a vendored copy of SoulX-Singer with its own environment, and generated voice clips
+engines/
+voices/
+
+# Python and tools
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# The desktop app's build output
+desktop/node_modules/
+desktop/vendor/
+desktop/release/
+desktop/build/icon-1024.png
+dist/

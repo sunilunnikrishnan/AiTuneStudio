@@ -1,0 +1,3 @@
+# mlx-whisper lists PyTorch, but only uses it to convert old PyTorch checkpoints, which the app never does
+# (transcription was tested with torch blocked). Leaving it out saves about 540 MB.
+torch ; python_version < "0"

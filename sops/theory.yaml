@@ -1,0 +1,42 @@
+# Shared music theory. Every instrument SOP builds on this.
+
+tuning:
+  reference: A4 = 440 Hz
+  system: 12-tone equal temperament
+  formula: "frequency = 440 * 2 ** ((midi - 69) / 12)"   # midi 69 = A4, 60 = C4 (middle C)
+
+meter:
+  time_signature: 4/4
+  strong_beats: [1, 3]        # beat 1 strongest, beat 3 next
+  grid: eighth                # melody notes are placed on an eighth-note grid
+
+scales:
+  major: [0, 2, 4, 5, 7, 9, 11]
+  minor: [0, 2, 3, 5, 7, 8, 10]   # natural minor
+
+# Diatonic triads by scale degree (1-7). Quality: maj, min, dim.
+diatonic_triads:
+  major: {1: maj, 2: min, 3: min, 4: maj, 5: maj, 6: min, 7: dim}
+  minor: {1: min, 2: dim, 3: maj, 4: min, 5: min, 6: maj, 7: maj}
+chord_intervals:
+  maj: [0, 4, 7]
+  min: [0, 3, 7]
+  dim: [0, 3, 6]
+
+rules:
+  - id: in_key
+    text: Every pitched note belongs to the key's scale. No chromatic notes in this genre.
+    enforced: true
+  - id: no_diminished
+    text: Do not use the diminished triad (vii in major, ii in minor). It sounds unstable in pop.
+    enforced: true
+  - id: melody_on_chord_tones
+    text: On beats 1 and 3, the melody note should be a tone of the chord underneath.
+    target: 0.7               # at least 70% of strong-beat melody notes are chord tones
+    enforced: true
+  - id: chord_change_on_bar
+    text: Chords change on beat 1 of a bar (optionally also on beat 3). Never mid-beat.
+    enforced: true
+  - id: end_on_tonic
+    text: The last chord is the tonic (I in major, i in minor).
+    enforced: true

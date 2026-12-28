@@ -1,0 +1,11 @@
+# What the engine needs for hum to tune (vocals and the ACE-Step paths are parked and not shipped).
+fastapi
+uvicorn
+python-multipart
+numpy
+scipy
+librosa
+soundfile
+pretty_midi
+pyyaml
+mlx-whisper
